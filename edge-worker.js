@@ -1,6 +1,6 @@
 // thepremiero.com на Cloudflare. Сам сайт (Next.js) работает на сервере Google Cloud Run, а этот
 // Worker стоит перед ним: принимает посетителей на домене, держит в кэше то, что можно (как CDN
-// Vercel), не пускает ИИ-краулеров и по расписанию запускает /api/warm и /api/tg/remind.
+// Vercel), не пускает ИИ-краулеров и по расписанию запускает /api/warm, /api/tg/remind и /api/seo.
 // Адрес сервера — ORIGIN в wrangler.jsonc. Выкладка: npx wrangler deploy
 
 // Краулеры, которые собирают сайты для обучения нейросетей (то же правило было в Vercel Firewall,
@@ -12,6 +12,8 @@ const CRONS = {
   '0 4 * * *': '/api/warm',
   // напоминания в Telegram и на почту, по понедельникам ещё и недельная подборка
   '0 7 * * *': '/api/tg/remind',
+  // по понедельникам: SEO-отчёт владельцу в Telegram (Search Console + Claude)
+  '0 6 * * 1': '/api/seo',
 };
 
 // Сколько секунд Cloudflare может держать ответ: s-maxage (ответы /api/calendar и /api/search)
