@@ -16,8 +16,9 @@ const STEP_MS = 6000;
  * (точка, свайп, прокрутка колёсиком, касание) останавливает ленту до конца визита.
  * Тем, кто просил систему уменьшить движение, лента сама не крутится.
  */
-export default function FeaturedRail({ slides }: { slides: Slide[] }) {
+export default function FeaturedRail({ slides, heading }: { slides: Slide[]; heading?: string }) {
   const { t, lang, country } = useEnv();
+  const title = heading ?? t('featured');
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [stopped, setStopped] = useState(false);   // посетитель сам листал ленту
@@ -95,11 +96,11 @@ export default function FeaturedRail({ slides }: { slides: Slide[] }) {
   const stop = () => { setStopped(true); setAll(true); };
 
   return (
-    <section className="featured" aria-roledescription="carousel" aria-label={t('featured')}
+    <section className="featured" aria-roledescription="carousel" aria-label={title}
       onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
       onFocus={() => setHold(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHold(false); }}>
       <div className="feat-top">
-        <h2 className="feat-h">{t('featured')}</h2>
+        <h2 className="feat-h">{title}</h2>
         <Link prefetch={false} className="feat-more" href={`/${lang}/${country}/upcoming`}>{t('up_link')}</Link>
       </div>
       <div className="feat-track" ref={track} aria-live={running ? 'off' : 'polite'} onPointerDown={stop} onWheel={e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }}>
@@ -117,7 +118,7 @@ export default function FeaturedRail({ slides }: { slides: Slide[] }) {
           </Link>
         ))}
       </div>
-      <div className="feat-dots" role="group" aria-label={t('featured')}>
+      <div className="feat-dots" role="group" aria-label={title}>
         {slides.map((s, i) => (
           <button key={s.key} className={`fdot${i === index ? ' on' : ''}${i === index && running ? ' run' : ''}`} style={{ ['--step' as string]: `${STEP_MS}ms` }}
             aria-label={`${t('feat_slide', i + 1, slides.length)}: ${s.title}`} aria-current={i === index ? 'true' : undefined} onClick={() => { stop(); goTo(i); }}>

@@ -25,6 +25,8 @@ const SECTION_KINDS: Record<Section, Kind[]> = { all: KINDS, movies: ['cinema', 
 const TYPE_ORDER: Record<Kind, number> = { cinema: 0, online: 1, disc: 2, series: 3, game: 4 };
 const KIND_COLOR: Record<Kind, string> = { cinema: 'var(--t-cinema)', series: 'var(--t-series)', online: 'var(--t-online)', disc: 'var(--t-disc)', game: 'var(--t-game)' };
 const GENRES_TOP = 12; // в панели фильтров сначала самые частые жанры месяца
+// жанры TMDB, которые не идут в «Сериалы недели»: детское, новости, реалити, мыльные оперы, ток-шоу
+const SKIP_TV_GENRES = [10762, 10763, 10764, 10766, 10767];
 const PLATFORMS: Platform[] = ['pc', 'ps', 'xbox', 'nintendo', 'mobile'];
 
 /** Месяц, отрисованный на сервере: сегодняшняя дата в стране посетителя и релизы этого месяца. */
@@ -244,21 +246,32 @@ export default function CalendarView({ section = 'all', filter, initial }: { sec
   };
   const empty = <div className="empty"><b>{t('empty_t')}</b><span>{t('empty_s')}</span><button className="btn" onClick={resetFilters}>{t('reset')}</button></div>;
 
-  // Главные премьеры ближайших дней: большие карточки с кадром из фильма
+  // Главные премьеры ближайших дней: большие карточки с кадром из фильма.
+  // В разделе «Сериалы» — «Сериалы недели»: любые новые серии, а не только премьеры сезонов
+  // (их за неделю бывает одна-две, и лента пряталась). Детские, новости, реалити, мыльные оперы,
+  // ток-шоу и «вечные» шоу (20+ сезонов или серия №200+) не берём: иначе сверху «Улица Сезам».
   const featured = () => {
-    const from = dkey(addDays(today, -3)), to = dkey(addDays(today, 10));
+    const tvWeek = section === 'series';
+    const from = dkey(addDays(today, -3)), to = dkey(addDays(today, tvWeek ? 7 : 10));
+    const fits = (e: CalEvent) => {
+      if (e.kind !== 'series') return true;
+      if (!tvWeek) return !!e.premiere;
+      const it = data!.items[e.item];
+      return !it.genres.some(g => SKIP_TV_GENRES.includes(g)) && (it.season ?? 0) < 20 && Math.max(0, ...(e.eps ?? [])) < 200;
+    };
     const seen = new Set<string>();
     const list = events
-      .filter(e => e.date >= from && e.date <= to && (e.kind !== 'series' || e.premiere) && data!.items[e.item].backdrop)
+      .filter(e => e.date >= from && e.date <= to && fits(e) && data!.items[e.item].backdrop)
       .sort((a, b) => data!.items[b.item].popularity - data!.items[a.item].popularity)
       .filter(e => !seen.has(e.item) && seen.add(e.item))
       .slice(0, 8);
     if (list.length < 3) return null;
-    return <FeaturedRail slides={list.map(e => {
+    return <FeaturedRail heading={tvWeek ? t('feat_series') : undefined} slides={list.map(e => {
       const it = data!.items[e.item], d = fromKey(e.date);
+      const ep = tvWeek ? [it.platform, epLabel(e, it)].filter(Boolean).join(', ') : '';
       return {
         key: e.item, href: href(it), image: IMG(it.backdrop!, 'w780')!, srcSet: SRCSET(it.backdrop!, 'backdrop'), title: it.title, kind: e.kind,
-        rating: it.rating, date: `${f.date(d)}, ${f.rel(d)}`,
+        rating: it.rating, date: [`${f.date(d)}, ${f.rel(d)}`, ep].filter(Boolean).join(' · '),
       };
     })} />;
   };

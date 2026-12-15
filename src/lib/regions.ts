@@ -45,6 +45,38 @@ export const COUNTRIES: Record<CountryCode, Country> = {
 export const COUNTRY_CODES = Object.keys(COUNTRIES) as CountryCode[];
 
 /*
+ * «В стране» с предлогом и нужным падежом, для описаний в поиске («Що виходить в Україні»).
+ * Где падеж не меняется (английский, испанский, немецкий почти везде), фраза собирается из названия.
+ */
+const IN: Partial<Record<Lang, Partial<Record<CountryCode, string>>>> = {
+  uk: {
+    ua: 'в Україні', pl: 'у Польщі', de: 'у Німеччині', gb: 'у Великій Британії', fr: 'у Франції', es: 'в Іспанії', it: 'в Італії',
+    nl: 'у Нідерландах', cz: 'у Чехії', ro: 'у Румунії', lt: 'у Литві', lv: 'у Латвії', ee: 'в Естонії', md: 'у Молдові',
+    by: 'у Білорусі', us: 'у США', mx: 'у Мексиці', ge: 'у Грузії', am: 'у Вірменії', kz: 'у Казахстані', uz: 'в Узбекистані', kg: 'у Киргизстані',
+  },
+  ru: {
+    ua: 'в Украине', pl: 'в Польше', de: 'в Германии', gb: 'в Великобритании', fr: 'во Франции', es: 'в Испании', it: 'в Италии',
+    nl: 'в Нидерландах', cz: 'в Чехии', ro: 'в Румынии', lt: 'в Литве', lv: 'в Латвии', ee: 'в Эстонии', md: 'в Молдове',
+    by: 'в Беларуси', us: 'в США', mx: 'в Мексике', ge: 'в Грузии', am: 'в Армении', kz: 'в Казахстане', uz: 'в Узбекистане', kg: 'в Кыргызстане',
+  },
+  pl: {
+    ua: 'w Ukrainie', pl: 'w Polsce', de: 'w Niemczech', gb: 'w Wielkiej Brytanii', fr: 'we Francji', es: 'w Hiszpanii', it: 'we Włoszech',
+    nl: 'w Holandii', cz: 'w Czechach', ro: 'w Rumunii', lt: 'na Litwie', lv: 'na Łotwie', ee: 'w Estonii', md: 'w Mołdawii',
+    by: 'na Białorusi', us: 'w Stanach Zjednoczonych', mx: 'w Meksyku', ge: 'w Gruzji', am: 'w Armenii', kz: 'w Kazachstanie', uz: 'w Uzbekistanie', kg: 'w Kirgistanie',
+  },
+  fr: {
+    ua: 'en Ukraine', pl: 'en Pologne', de: 'en Allemagne', gb: 'au Royaume-Uni', fr: 'en France', es: 'en Espagne', it: 'en Italie',
+    nl: 'aux Pays-Bas', cz: 'en Tchéquie', ro: 'en Roumanie', lt: 'en Lituanie', lv: 'en Lettonie', ee: 'en Estonie', md: 'en Moldavie',
+    by: 'en Biélorussie', us: 'aux États-Unis', mx: 'au Mexique', ge: 'en Géorgie', am: 'en Arménie', kz: 'au Kazakhstan', uz: 'en Ouzbékistan', kg: 'au Kirghizistan',
+  },
+  en: { gb: 'in the United Kingdom', nl: 'in the Netherlands', us: 'in the United States' },
+  de: { ua: 'in der Ukraine', gb: 'im Vereinigten Königreich', nl: 'in den Niederlanden', us: 'in den Vereinigten Staaten' },
+};
+const IN_PREFIX: Partial<Record<Lang, string>> = { en: 'in', es: 'en', de: 'in' };
+export const inCountry = (code: CountryCode, lang: Lang) =>
+  IN[lang]?.[code] ?? `${IN_PREFIX[lang] ?? IN_PREFIX.en} ${nameIn(COUNTRIES[code].name, lang)}`;
+
+/*
  * На каких языках страницы страны идут в поиск: основной язык страны, английский и языки больших
  * групп жителей (русский в Украине, Балтии и на Кавказе, украинский в Польше, Германии и Чехии,
  * испанский в США). Остальные сочетания (украинский календарь Казахстана, испанский Грузии) для

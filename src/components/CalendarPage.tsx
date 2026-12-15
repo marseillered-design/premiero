@@ -6,7 +6,7 @@ import { lang as rootLang, country as rootCountry } from 'next/root-params';
 import CalendarView, { type Section } from './CalendarView';
 import FacetLinks from './FacetLinks';
 import type { FacetFilter } from '@/lib/facets';
-import { COUNTRIES, isCountry, isLang, nameIn, hreflangs } from '@/lib/regions';
+import { COUNTRIES, isCountry, isLang, nameIn, inCountry, hreflangs } from '@/lib/regions';
 import { translator } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { getReleases, hasAnySource } from '@/lib/releases';
@@ -29,7 +29,8 @@ export async function calendarMetadata(section?: Exclude<Section, 'all'>): Promi
   const tail = section ? `/${section}` : '';
   return {
     title: { absolute: `${t(section ? META[section][0] : 'meta_cal_title', c)} · Premiero` },
-    description: t(section ? META[section][1] : 'meta_cal_desc', c),
+    // описание для поиска: «в стране» с предлогом и падежом, а не название в скобках
+    description: t(section ? META[section][1] : 'meta_cal_desc', inCountry(country, lang)),
     alternates: {
       canonical: `/${lang}/${country}${tail}`,
       languages: hreflangs(country, l => `/${l}/${country}${tail}`),
