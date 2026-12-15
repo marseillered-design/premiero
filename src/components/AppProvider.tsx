@@ -168,30 +168,68 @@ export default function AppProvider({ lang, country, children }: { lang: Lang; c
 
       <div className="page">{children}</div>
 
+      {/* Подвал: о сайте и выбор страны, разделы, страницы сайта, MovieMood; внизу источники данных */}
       <footer className="foot"><div className="wrap">
-        <p className="foot-mm">{t('mm_q')} <a href="https://www.themoviemood.com/" target="_blank" rel="noopener">MovieMood</a> — {t('mm_a')}</p>
-        {/* Страну сайт определяет по IP; поменять её можно здесь (даты выхода и стриминги зависят от страны) */}
-        <Suspense fallback={null}><CountryPicker t={t} lang={lang} country={country} onPick={c => go(lang, c)} /></Suspense>
-        <Link href={`${home}/submit`}>{t('sb_link')}</Link>
-        <Link prefetch={false} href={`${home}/about`}>{t('about_l')}</Link>
-        <Link prefetch={false} href={`${home}/contact`}>{t('contact_l')}</Link>
-        <Link href={`${home}/privacy`}>{t('privacy')}</Link>
-        <span>{t('attr')} This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
-        <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">themoviedb.org</a>
-        <span>{t('attr_games')}</span>
-        <a href="https://www.igdb.com/" target="_blank" rel="noreferrer">igdb.com</a>
+        <div className="foot-grid">
+          <div className="foot-brand">
+            <Link href={home} className="brand"><Logo />Premiero</Link>
+            <p className="foot-about">{t('ft_about')}</p>
+            {/* Страну сайт определяет по IP; поменять её можно здесь (даты выхода и стриминги зависят от страны) */}
+            <Suspense fallback={null}><CountryPicker t={t} lang={lang} country={country} onPick={c => go(lang, c)} /></Suspense>
+          </div>
+          <nav className="foot-col" aria-label={t('ft_sections')}>
+            <p className="foot-h">{t('ft_sections')}</p>
+            <ul>
+              <li><Link href={`${home}/movies`}>{t('nav_movies')}</Link></li>
+              <li><Link href={`${home}/series`}>{t('nav_series')}</Link></li>
+              <li><Link href={`${home}/games`}>{t('nav_games')}</Link></li>
+              <li><Link prefetch={false} href={`${home}/upcoming`}>{t('up_link')}</Link></li>
+            </ul>
+          </nav>
+          <nav className="foot-col" aria-label={t('ft_site')}>
+            <p className="foot-h">{t('ft_site')}</p>
+            <ul>
+              <li><Link className="foot-cta" href={`${home}/submit`}>{t('sb_link')}</Link></li>
+              <li><Link prefetch={false} href={`${home}/about`}>{t('about_l')}</Link></li>
+              <li><Link prefetch={false} href={`${home}/contact`}>{t('contact_l')}</Link></li>
+              <li><Link prefetch={false} href={`${home}/privacy`}>{t('privacy')}</Link></li>
+            </ul>
+          </nav>
+          <div className="foot-col">
+            <p className="foot-h">{t('ft_sister')}</p>
+            <a className="foot-promo" href={MOVIEMOOD + (MM_LANGS.includes(lang) ? lang : '')} target="_blank" rel="noopener">
+              <b>MOVIEMOOD</b>
+              <span>{t('mm_q')} {capital(t('mm_a'))}</span>
+              <em>{t('mm_cta')}</em>
+            </a>
+          </div>
+        </div>
+        <div className="foot-bottom">
+          <span>© {YEAR} Premiero</span>
+          <span className="foot-src">
+            <span>{t('src_movies')} <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a></span>
+            <span>{t('src_games')} <a href="https://www.igdb.com/" target="_blank" rel="noreferrer">IGDB</a></span>
+            <span lang="en">This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+          </span>
+        </div>
       </div></footer>
       <div className={`toast${toastMsg ? ' show' : ''}`} role="status">{toastMsg}</div>
     </Ctx.Provider>
   );
 }
 
+// MovieMood, наш второй сайт: в подвале ведёт на его версию на том же языке (польской у него нет)
+const MOVIEMOOD = 'https://www.themoviemood.com/';
+const MM_LANGS: string[] = ['uk', 'ru', 'fr', 'es', 'de'];
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const YEAR = new Date().getFullYear();
+
 /** Выбор страны в подвале. На «Моём списке» и странице о конфиденциальности страна ни на что не влияет — там его нет. */
 function CountryPicker({ t, lang, country, onPick }: { t: T; lang: Lang; country: CountryCode; onPick: (c: CountryCode) => void }) {
   const pathname = usePathname();
   if (/\/(my|privacy|submit|reports)$/.test(pathname)) return null;
   return (
-    <label className="foot-country">{t('country')}
+    <label className="foot-country">{t('ft_country')}
       <select id="country" value={country} onChange={e => onPick(e.target.value as CountryCode)}>
         {GROUPS.map(g => (
           <optgroup key={g} label={t('rg_' + g)}>
